@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CV Adapter</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.21.3/babel.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',system-ui,sans-serif;background:#f5f4f0;color:#1a1a2e}
+.app{min-height:100vh}
+.hdr{background:#1c3353;padding:18px 28px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.hdr-t h1{font-family:'Lora',Georgia,serif;font-size:19px;font-weight:600;color:#fff;margin:0 0 3px}
+.hdr-t p{font-size:11.5px;color:#7fa8c8;margin:0}
+.lbtn{background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.2);color:#fff;padding:7px 14px;border-radius:8px;cursor:pointer;font-size:12.5px;font-family:'Inter',sans-serif;font-weight:500;white-space:nowrap;transition:background 0.2s}
+.lbtn:hover{background:rgba(255,255,255,0.18)}
+.apibar{background:#132540;padding:10px 28px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.apibar label{font-size:12px;color:#7fa8c8;white-space:nowrap}
+.apibar input{flex:1;min-width:200px;max-width:420px;padding:6px 12px;border-radius:7px;border:1px solid rgba(255,255,255,0.15);background:rgba(255,255,255,0.08);color:#fff;font-size:12.5px;font-family:'Inter',sans-serif;outline:none}
+.apibar input::placeholder{color:rgba(255,255,255,0.3)}
+.apibar input:focus{border-color:rgba(184,147,90,0.6)}
+.apistatus{font-size:11.5px;padding:4px 10px;border-radius:5px;font-weight:500}
+.apistatus.ok{background:rgba(45,106,45,0.3);color:#90d490;border:1px solid rgba(45,106,45,0.4)}
+.apistatus.no{background:rgba(180,40,40,0.2);color:#f4a0a0;border:1px solid rgba(180,40,40,0.3)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.pnl{padding:24px 28px}
+.pnl-l{border-right:1px solid #ddd9d0}
+.flbl{font-size:10.5px;font-weight:600;letter-spacing:1.2px;text-transform:uppercase;color:#b8935a;margin-bottom:10px}
+textarea.jd{width:100%;min-height:220px;padding:12px 14px;border:1.5px solid #ddd9d0;border-radius:10px;font-family:'Inter',sans-serif;font-size:13.5px;line-height:1.6;color:#1a1a2e;background:#fff;resize:vertical;outline:none;transition:border-color 0.2s}
+textarea.jd:focus{border-color:#1c3353}
+textarea.jd::placeholder{color:#b0aca5}
+textarea.jd:disabled{opacity:0.7}
+.hint{font-size:12px;color:#8b8580;margin-top:7px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.detected{background:#f0f7f0;border:1px solid #b8d4b8;border-radius:5px;padding:2px 8px;font-size:11px;color:#2d6a2d;font-weight:500}
+.warn{background:#fef8ee;border:1px solid #e8d490;border-radius:8px;padding:10px 13px;font-size:12px;color:#7a6020;margin-top:14px;line-height:1.5}
+.gbtn{width:100%;margin-top:18px;padding:13px 20px;background:#1c3353;color:#fff;border:none;border-radius:10px;font-family:'Inter',sans-serif;font-size:14.5px;font-weight:600;cursor:pointer;transition:opacity 0.2s,transform 0.15s;display:flex;align-items:center;justify-content:center;gap:8px}
+.gbtn:hover:not(:disabled){opacity:0.87;transform:translateY(-1px)}
+.gbtn:disabled{opacity:0.48;cursor:not-allowed;transform:none}
+.rtop{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;gap:8px;flex-wrap:wrap}
+.racts{display:flex;gap:8px}
+.abtn{padding:7px 13px;border-radius:7px;font-family:'Inter',sans-serif;font-size:12px;font-weight:500;cursor:pointer;transition:all 0.15s;white-space:nowrap}
+.abtn:disabled{opacity:0.35;cursor:not-allowed}
+.adl{background:#1c3353;color:#fff;border:none}
+.adl:hover:not(:disabled){background:#2a4b70}
+.acp{background:#fff;color:#1c3353;border:1.5px solid #1c3353}
+.acp:hover:not(:disabled){background:#edf1f7}
+.cvout{background:#fff;border:1.5px solid #ddd9d0;border-radius:10px;padding:22px 26px}
+.cvout h1{font-family:'Lora',Georgia,serif;font-size:18px;font-weight:600;color:#1c3353;margin:0 0 5px}
+.cvout h2{font-size:9px;color:#8b6914;border-bottom:1.5px solid #b8935a;padding-bottom:3px;margin:15px 0 7px;letter-spacing:1.3px}
+.cvout h3{font-size:13px;font-weight:600;margin:9px 0 2px;color:#1c3353}
+.cvout p{font-size:12.5px;line-height:1.55;margin:3px 0;color:#2d2d2d}
+.cvout ul{padding-left:15px;margin:3px 0}
+.cvout li{font-size:12.5px;line-height:1.55;margin-bottom:3px;color:#2d2d2d}
+.cvout strong{color:#1c3353}
+.cvout em{color:#6b7280;font-size:12px}
+.cvout hr{border:none;border-top:0.5px solid #e0ddd7;margin:8px 0}
+.empty{min-height:280px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:#b0aca5;text-align:center}
+.eico{font-size:34px;opacity:0.35}
+.empty h3{font-size:14.5px;color:#8b8580;font-weight:500;margin:0}
+.empty p{font-size:12.5px;margin:0}
+.sk{background:linear-gradient(90deg,#eeeae4 25%,#e4e0da 50%,#eeeae4 75%);background-size:200%;border-radius:5px;animation:sh 1.4s infinite}
+@keyframes sh{0%{background-position:200% 0}100%{background-position:-200% 0}}
+.dots{display:inline-flex;gap:4px;align-items:center}
+.dots span{width:5px;height:5px;background:#8aacc8;border-radius:50%;animation:bop 1.2s infinite}
+.dots span:nth-child(2){animation-delay:0.2s}.dots span:nth-child(3){animation-delay:0.4s}
+@keyframes bop{0%,80%,100%{transform:translateY(0);opacity:0.5}40%{transform:translateY(-5px);opacity:1}}
+.err{background:#fef2f2;border:1px solid #fca5a5;border-radius:8px;padding:10px 14px;font-size:12.5px;color:#b91c1c;margin-top:12px}
+@media(max-width:700px){.grid{grid-template-columns:1fr}.pnl-l{border-right:none;border-bottom:1px solid #ddd9d0}.hdr{padding:14px 18px}.pnl{padding:18px 20px}.apibar{padding:10px 18px}}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState } = React;
+
+const VIRGINIA_CV = `VIRGINIA BASUALDO
+Finance Coordinator  |  Financial Planning & Analysis  |  Team Leadership  |  Reporting & Compliance
+Florianópolis, SC, Brasil  |  linkedin.com/in/virgibasu
+
+RESUMEN EJECUTIVO
+Profesional financiera senior con más de 24 años de experiencia en finanzas corporativas, administración y entornos B2B en LATAM (Argentina y Brasil). Actualmente lidera el departamento financiero de Safe Park, gestionando equipos, procesos de reporting y el control administrativo-financiero de múltiples unidades de negocio. Cuenta con sólida trayectoria en análisis financiero, cuentas por cobrar, cumplimiento normativo y elaboración de reportes gerenciales para la alta dirección. Su experiencia en banca (17 años en Banco BST) la posiciona como una profesional de alta confiabilidad en entornos regulados. Orientada a la mejora de procesos, al control financiero y al soporte estratégico en la toma de decisiones.
+
+EXPERIENCIA PROFESIONAL
+
+Safe Park  |  Coordinadora del Departamento Financiero
+Mayo 2025 – Mayo 2026  |  Florianópolis, SC, Brasil
+• Lidero el equipo financiero, supervisando la administración financiera integral de múltiples estacionamientos y garantizando la precisión y consistencia de la información.
+• Elaboro reportes gerenciales periódicos para la dirección, mejorando la visibilidad de KPIs y apoyando la toma de decisiones estratégicas.
+• Implemento controles financieros y procedimientos internos orientados a la eficiencia operativa y la reducción de riesgos.
+• Coordino procesos de cash flow management, seguimiento presupuestario y análisis de desviaciones para cada unidad de negocio.
+• Gestiono las relaciones con stakeholders internos, asegurando la alineación entre las áreas operativas y la dirección financiera.
+
+Auvo Tecnologia  |  Analista Administrativo LATAM
+Julio 2024 – Marzo 2025  |  Florianópolis, SC, Brasil
+• Supervisé las cuentas por cobrar, identificando y gestionando proactivamente las inadimplencias y optimizando el ciclo de cobro.
+• Negocié acuerdos de pago con clientes de LATAM, aplicando las políticas corporativas de cobranza y reduciendo la cartera vencida.
+• Elaboré reportes periódicos de status de accounts receivable, proponiendo acciones de mejora que incrementaron la eficiencia del proceso.
+• Administré la documentación financiera y apoyé en la elaboración de demonstrativos financieros y forecasting de ingresos.
+• Participé en proyectos de process improvement de los procesos administrativos, contribuyendo a la automatización y estandarización de tareas.
+
+Banco de Servicios y Transacciones S.A. (BST)  |  Analista Financiero Senior
+Marzo 2007 – Marzo 2024  |  Buenos Aires, Argentina
+• Elaboré reportes financieros detallados para la alta dirección, destacando indicadores de riesgo y formulando recomendaciones estratégicas que fortalecieron la toma de decisiones.
+• Monitoreé KPIs financieros clave, evaluando el desempeño institucional y la efectividad de las estrategias de negocio a lo largo de 17 años de trayectoria.
+• Garanticé el cumplimiento normativo (compliance) en todas las operaciones bancarias, asegurando la adherencia a regulaciones financieras vigentes.
+• Colaboré interdepartamentalmente con áreas de Riesgo, Contabilidad y Operaciones para alcanzar objetivos financieros comunes y optimizar procesos.
+• Mantuve la gestión de documentación financiera confidencial con precisión y estricto control interno.
+• Desarrollé capacidades de financial analysis y cost control que contribuyeron a la solidez financiera de la institución.
+
+G de B – Gabriela de Bianchetti  |  Responsable Administrativo y Contable
+Julio 2000 – Marzo 2007  |  Buenos Aires, Argentina
+• Supervisé y conduje las actividades contables y administrativas de la empresa, garantizando precisión y puntualidad en los registros.
+• Implementé sistemas y procedimientos contables eficientes, mejorando la trazabilidad de la información financiera.
+• Gestioné el cumplimiento de obligaciones fiscales y contables ante las autoridades competentes, minimizando el riesgo de incumplimiento.
+• Participé en la elaboración y seguimiento del presupuesto anual, realizando análisis de desviaciones y proponiendo acciones correctivas.
+• Mantuve comunicación fluida con proveedores, clientes y entidades financieras para la gestión eficiente de pagos y cobros.
+
+FORMACIÓN ACADÉMICA
+Licenciatura en Administración y Gestión de Empresas
+Universidad de Buenos Aires (UBA)  |  Buenos Aires, Argentina  |  1997 – 2006
+
+Técnico en Banca y Servicios Financieros (Perito Mercantil)
+Instituto San Marcelo  |  Buenos Aires, Argentina  |  1992 – 1996
+
+HABILIDADES TÉCNICAS
+Análisis Financiero (Financial Analysis) · Planificación Financiera (Financial Planning) · Presupuestación (Budgeting & Forecasting) · Control de Costos (Cost Control) · Cuentas por Cobrar (Accounts Receivable) · Gestión de Flujo de Caja (Cash Flow Management) · Reportes Gerenciales (Financial Reporting) · Monitoreo de KPIs · Cumplimiento Normativo (Compliance) · Mejora de Procesos (Process Improvement) · Liderazgo de Equipos (Team Leadership) · Gestión de Stakeholders (Stakeholder Management) · FP&A · Conciliación de Cuentas
+
+HERRAMIENTAS Y SISTEMAS
+ERP: Cobis · ERP: Mercap · Microsoft Excel (avanzado) · Power BI · CRM HubSpot · CRM Freshdesk · Microsoft Office Suite · Introducción a Ciencia de Datos
+
+IDIOMAS
+Español: Nativo · Portugués: Fluente`;
+
+const TEXTS = {
+  es: {
+    subtitle: "Generador ATS-Optimizado · Finanzas LATAM",
+    langBtn: "🇧🇷 Ver em Português",
+    jdLabel: "Job Description",
+    jdPlaceholder: "Pegá aquí la descripción completa del puesto...",
+    hint: "Cuanto más completa la descripción, mejor el resultado ATS",
+    warning: "Solo adapta información real del CV de Virginia — nunca inventa experiencia, empresas ni fechas.",
+    genBtn: "Generar CV Adaptado",
+    generating: "Analizando y adaptando",
+    dlBtn: "Descargar Word",
+    copyBtn: "Copiar texto",
+    copied: "¡Copiado!",
+    resultLabel: "CV Adaptado",
+    emptyTitle: "El CV adaptado aparecerá aquí",
+    emptyHint: "Pegá el Job Description y hacé clic en Generar",
+    error: "Error al generar. Verificá la API Key e intentá de nuevo.",
+    apiLabel: "🔑 API Key de Anthropic",
+    apiPlaceholder: "sk-ant-api03-...",
+    apiOk: "✓ Key guardada",
+    apiNo: "Sin key — ingresá tu API Key",
+    langInstruction: "Spanish (Español de LATAM)",
+    suffix: "ES",
+    detectedLabel: "🇦🇷 ES detectado"
+  },
+  pt: {
+    subtitle: "Gerador ATS-Otimizado · Finanças LATAM",
+    langBtn: "🇦🇷 Ver en Español",
+    jdLabel: "Descrição da Vaga",
+    jdPlaceholder: "Cole aqui a descrição completa da vaga...",
+    hint: "Quanto mais completa a descrição, melhor o resultado ATS",
+    warning: "Adapta apenas informações reais do CV de Virginia — nunca inventa experiência, empresas ou datas.",
+    genBtn: "Gerar CV Adaptado",
+    generating: "Analisando e adaptando",
+    dlBtn: "Baixar Word",
+    copyBtn: "Copiar texto",
+    copied: "Copiado!",
+    resultLabel: "CV Adaptado",
+    emptyTitle: "O CV adaptado aparecerá aqui",
+    emptyHint: "Cole a Descrição da Vaga e clique em Gerar",
+    error: "Erro ao gerar. Verifique a API Key e tente novamente.",
+    apiLabel: "🔑 API Key da Anthropic",
+    apiPlaceholder: "sk-ant-api03-...",
+    apiOk: "✓ Key salva",
+    apiNo: "Sem key — insira sua API Key",
+    langInstruction: "Brazilian Portuguese (Português do Brasil)",
+    suffix: "PT",
+    detectedLabel: "🇧🇷 PT-BR detectado"
+  }
+};
+
+function CVAdapter() {
+  const [lang, setLang] = useState("es");
+  const [jd, setJD] = useState("");
+  const [result, setResult] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [copied, setCopied] = useState(false);
+  const [langDetected, setLangDetected] = useState(false);
+  const [apiKey, setApiKey] = useState(() => sessionStorage.getItem("cv_apikey") || "");
+
+  const t = TEXTS[lang];
+
+  const saveKey = (val) => {
+    setApiKey(val);
+    if (val.startsWith("sk-ant")) sessionStorage.setItem("cv_apikey", val);
+    else sessionStorage.removeItem("cv_apikey");
+  };
+
+  const detectLang = (text) => {
+    if (text.length < 80) { setLangDetected(false); return; }
+    const lower = text.toLowerCase();
+    const ptM = ['você','sua','nossa','vaga','será','deverá','requisitos','benefícios','salário','candidato','desejável','atuação','função','contratação','habilidades','conhecimentos','atividades'];
+    const esM = ['usted','experiencia','buscamos','ofrecemos','responsabilidades','funciones','postulación','postulante','deseable','puesto','salario','conocimientos','beneficios','vacante','solicitamos','perfil','requisitos'];
+    const ptS = ptM.filter(w => lower.includes(w)).length;
+    const esS = esM.filter(w => lower.includes(w)).length;
+    if (ptS > esS && ptS >= 2) { setLang('pt'); setLangDetected(true); }
+    else if (esS > ptS && esS >= 2) { setLang('es'); setLangDetected(true); }
+  };
+
+  const generate = async () => {
+    if (!jd.trim() || loading) return;
+    if (!apiKey.startsWith("sk-ant")) { setError(t.apiNo); return; }
+    setLoading(true); setError(""); setResult("");
+    try {
+      const res = await fetch("https://api.anthropic.com/v1/messages", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-api-key": apiKey,
+          "anthropic-version": "2023-06-01",
+          "anthropic-dangerous-direct-browser-access": "true"
+        },
+        body: JSON.stringify({
+          model: "claude-sonnet-4-6",
+          max_tokens: 3000,
+          system: `You are an expert ATS-optimized CV writer for senior finance professionals in Latin America.
+ABSOLUTE RULES:
+1. NEVER invent, add or fabricate experience, companies, certifications, skills or achievements not in the original CV
+2. ONLY use information that exists in the provided original CV
+3. You MAY: select and reorder bullets to highlight relevance to the JD, rephrase existing bullets using JD keywords, adjust the summary focus, reorder the skills list
+4. ALL company names, job titles, and date ranges must be IDENTICAL to the original
+5. INCLUDE ALL 4 work experience entries — do not omit any
+6. BULLET POINTS: Exactly 3 bullets per job for ALL roles. Pick the 3 most relevant to the JD. Keep each bullet under 20 words. Critical for 2-page fit.
+7. EXECUTIVE SUMMARY: Maximum 3 sentences under 65 words total. Focus on what is most relevant to this JD.
+8. COMPLETENESS: Include ALL sections fully — Summary, all 4 jobs, Education (both), ALL Skills, ALL Tools, Languages. Do NOT truncate.
+9. OUTPUT LANGUAGE: ${t.langInstruction} — translate all text, keep proper nouns as-is
+10. OUTPUT FORMAT: Return ONLY raw HTML. No markdown, no explanations, no code fences. Start with <h1>
+11. Use ONLY: h1 (name), h2 (section headers ALL CAPS), h3 (job title | company), p, ul, li, strong, em, hr
+12. ATS: linear structure, natural keyword integration, no tables, no columns`,
+          messages: [{ role: "user", content: `ORIGINAL CV:\n\n${VIRGINIA_CV}\n\n---\nJOB DESCRIPTION:\n\n${jd}\n\n---\nGenerate the adapted CV as clean HTML in ${t.langInstruction}.` }]
+        })
+      });
+      const data = await res.json();
+      if (data.error) throw new Error(data.error.message);
+      const html = data.content?.find(b => b.type === "text")?.text || "";
+      if (!html) throw new Error("empty");
+      setResult(html);
+    } catch(e) {
+      setError(t.error + (e.message ? ` (${e.message})` : ""));
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const downloadDoc = () => {
+    if (!result) return;
+    const doc = `<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'><head><meta charset='utf-8'><style>@page{margin:2.5cm}body{font-family:Calibri,Arial,sans-serif;font-size:11pt;color:#1a1a2e;line-height:1.45}h1{font-size:20pt;color:#1c3353;margin:0 0 6pt}h2{font-size:9pt;color:#7a5e20;border-bottom:1pt solid #b8935a;padding-bottom:2pt;margin:14pt 0 5pt;letter-spacing:1.5pt}h3{font-size:11pt;font-weight:700;margin:8pt 0 2pt;color:#1c3353}p{margin:3pt 0;font-size:10.5pt}ul{margin:4pt 0;padding-left:16pt}li{margin-bottom:3pt;font-size:10.5pt}strong{color:#1c3353}em{color:#6b7280;font-size:10pt}hr{border:none;border-top:0.5pt solid #ddd;margin:8pt 0}</style></head><body>${result}</body></html>`;
+    const blob = new Blob(['\ufeff', doc], {type:'application/msword'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `CV_VirginiaBasualdo_${t.suffix}_${new Date().toISOString().slice(0,10)}.doc`;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  };
+
+  const copyText = async () => {
+    if (!result) return;
+    const div = document.createElement('div');
+    div.innerHTML = result;
+    try { await navigator.clipboard.writeText(div.innerText); setCopied(true); setTimeout(()=>setCopied(false),2500); } catch{}
+  };
+
+  const keyOk = apiKey.startsWith("sk-ant");
+
+  const skeletons = [[26,'52%'],[13,'72%',20],[13,'88%'],[13,'80%'],[13,'92%',20],[14,'38%',8],[13,'90%'],[13,'83%'],[13,'76%'],[13,'94%',20],[14,'33%',8],[13,'88%'],[13,'82%']];
+
+  return (
+    <div className="app">
+      <header className="hdr">
+        <div className="hdr-t">
+          <h1>CV Adapter · Virginia Basualdo</h1>
+          <p>{t.subtitle}</p>
+        </div>
+        <button className="lbtn" onClick={()=>{setLang(l=>l==="es"?"pt":"es");setResult("");setError("");setLangDetected(false);}}>
+          {t.langBtn}
+        </button>
+      </header>
+
+      <div className="apibar">
+        <label>{t.apiLabel}:</label>
+        <input
+          type="password"
+          placeholder={t.apiPlaceholder}
+          value={apiKey}
+          onChange={e=>saveKey(e.target.value)}
+        />
+        <span className={"apistatus " + (keyOk ? "ok" : "no")}>
+          {keyOk ? t.apiOk : t.apiNo}
+        </span>
+      </div>
+
+      <div className="grid">
+        <div className="pnl pnl-l">
+          <div className="flbl">{t.jdLabel}</div>
+          <textarea
+            className="jd"
+            placeholder={t.jdPlaceholder}
+            value={jd}
+            onChange={e=>{setJD(e.target.value);detectLang(e.target.value);}}
+            disabled={loading}
+          />
+          <p className="hint">
+            💡 {t.hint}
+            {langDetected && <span className="detected">{t.detectedLabel}</span>}
+          </p>
+          <div className="warn">⚠️ {t.warning}</div>
+          {error && <div className="err">❌ {error}</div>}
+          <button className="gbtn" onClick={generate} disabled={!jd.trim()||loading||!keyOk}>
+            {loading
+              ? <>{t.generating}<span className="dots"><span/><span/><span/></span></>
+              : t.genBtn}
+          </button>
+        </div>
+
+        <div className="pnl">
+          <div className="rtop">
+            <div className="flbl">{t.resultLabel}</div>
+            <div className="racts">
+              <button className="abtn acp" onClick={copyText} disabled={!result}>{copied?t.copied:t.copyBtn}</button>
+              <button className="abtn adl" onClick={downloadDoc} disabled={!result}>{t.dlBtn}</button>
+            </div>
+          </div>
+          <div className="cvout">
+            {loading ? (
+              <div>
+                {skeletons.map(([h,w,mt],i)=>(
+                  <div key={i} className="sk" style={{height:h,width:w,marginBottom:mt||6}}/>
+                ))}
+              </div>
+            ) : result ? (
+              <div dangerouslySetInnerHTML={{__html:result}}/>
+            ) : (
+              <div className="empty">
+                <div className="eico">📄</div>
+                <h3>{t.emptyTitle}</h3>
+                <p>{t.emptyHint}</p>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<CVAdapter/>);
+</script>
+</body>
+</html>
